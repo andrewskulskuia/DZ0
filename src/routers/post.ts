@@ -1,18 +1,15 @@
-import type { Request, Response } from 'express'
-import  { Router } from 'express'
+import { type RequestHandler, Router } from 'express'
+import type { PostHandlerContract } from '../transport/handlers/post.js'
 
-export interface PostHandlerContract {
-    getPosts: (req: Request, res: Response) => void
-    getPostById: (req: Request, res: Response) => void
-    createPost: (req: Request, res: Response) => void
-}
-
-export function createPostRouter(handler: PostHandlerContract) {
+export function createPostRouter(
+    handler: PostHandlerContract,
+    requireAuth: RequestHandler,
+) {
     const router = Router()
-    
+
     router.get('/', handler.getPosts)
     router.get('/:id', handler.getPostById)
-    router.post('/', handler.createPost)
+    router.post('/', requireAuth, handler.createPost)
 
     return router
 }
