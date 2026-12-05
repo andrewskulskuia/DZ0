@@ -5,14 +5,28 @@ model User {
   email     String @unique
   password  String
   posts     Post[]
+  refreshSession RefreshSession[]
 }
 
 model Post {
-  id        String @id @default(uuid())
-  title     String
-  content   String
-  category  String
-  
-  userId    String?
-  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id       String @id @default(uuid())
+  title    String
+  content  String
+  category String
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model RefreshSession {
+  id        String    @id @default(uuid())
+  jti       String    @unique
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+
+  @@index([userId])
 }
